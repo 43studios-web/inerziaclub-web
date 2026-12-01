@@ -266,3 +266,4 @@ footer{padding:clamp(40px,5vw,72px) 0 calc(20px + env(safe-area-inset-bottom,0px
 .tiers li>b:first-child{grid-area:n;font-weight:400}
 .tiers li .muted{grid-area:d;font-size:14px}
 .tiers li .mono{grid-area:p;font-weight:400;text-align:right;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}}

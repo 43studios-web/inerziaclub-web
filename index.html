@@ -9,6 +9,7 @@
 <link rel="canonical" href="https://www.inerziaclub.com/"><link rel="alternate" hreflang="es" href="https://www.inerziaclub.com/"><link rel="alternate" hreflang="en" href="https://www.inerziaclub.com/en/"><link rel="alternate" hreflang="x-default" href="https://www.inerziaclub.com/">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.ics"}},{"not":{"selector_matches":"[target=_blank],[download],[rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="inz-root" content="./">
 <meta property="og:locale" content="es_ES">
@@ -439,16 +440,18 @@ footer{padding:clamp(40px,5vw,72px) 0 calc(20px + env(safe-area-inset-bottom,0px
 .js .split.in .c>span{transform:none}
 
 /* cursor */
-.cur{position:fixed;left:0;top:0;z-index:90;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink);pointer-events:none;
-  transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background-color .35s,opacity .3s;mix-blend-mode:difference;background:#fff;opacity:0}
+.cur{position:fixed;left:0;top:0;z-index:90;width:8px;height:8px;margin:-4px 0 0 -4px;pointer-events:none;will-change:transform;
+  transition:opacity .3s;mix-blend-mode:difference;opacity:0}
+.cur::before{content:"";position:absolute;inset:0;border-radius:50%;background:#fff;transition:transform .35s var(--ease)}
 .cur.on{opacity:1}
-.cur.big{width:46px;height:46px;margin:-23px 0 0 -23px}
+.cur.big::before{transform:scale(5.75)}
 @media (hover:none),(pointer:coarse){.cur{display:none}}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .grain{display:none}
 }
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}}
 .foot-top{grid-template-columns:repeat(5,minmax(0,1fr))!important}@media (max-width:900px){.foot-top{grid-template-columns:repeat(2,minmax(0,1fr))!important}}.foot-top a{font-size:14px}.foot-top a[data-cookie-settings]{cursor:pointer}</style>
 </head>
 <body>
@@ -957,29 +960,44 @@ addEventListener("load",()=>("requestIdleCallback" in window?requestIdleCallback
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) vid.pause(); else if(vid.classList.contains("on")) vid.play().catch(()=>{}); });
 let rz; addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ const n=pickBg(); if(n!==bgName&&vid.classList.contains("on")){ bgName=n; vid.classList.remove("on"); poster.src=`media/${bgName}.webp`; loadBg(); } },400); });
 
-/* ===================== bucle de scroll ===================== */
-const spinIso=$("#spinIso"), progress=$("#progress"), hero=$("#hero"), quilt=$("#quiltImg");
+/* ===================== bucle de scroll =====================
+   Cada fotograma primero LEE todo lo que necesita del diseño (scroll, tamaños, posiciones) y después ESCRIBE,
+   para que el navegador no tenga que recalcular la página a mitad de fotograma. Solo se escribe lo que cambia. */
+const spinIso=$("#spinIso"), progress=$("#progress"), hero=$("#hero"), quilt=$("#quiltImg"), quiltBox=quilt?quilt.closest("figure")||quilt:null;
 const tracks=[{el:$("#tape"),speed:38,dir:-1,x:0}].concat($$("#wall .track").map((el,i)=>({el,speed:30+i*8,dir:+el.dataset.dir,x:0})));
-let sy=scrollY, lastSy=sy, vel=0, spin=sy*0.14, lastT=now(), heroH=hero.offsetHeight;
-addEventListener("resize",()=>{ heroH=hero.offsetHeight; tracks.forEach(t=>t.w=0); },{passive:true});
+let sy=scrollY, lastSy=sy, vel=0, spin=sy*0.14, lastT=now(), heroH=hero.offsetHeight, barH=bar.offsetHeight, docH=document.documentElement.scrollHeight-innerHeight, vh=innerHeight;
+let manOn=-1, solid=null, lastSpin="", lastProg="", lastQuilt="", lastCur="";
+function measure(){ heroH=hero.offsetHeight; barH=bar.offsetHeight; docH=document.documentElement.scrollHeight-innerHeight; vh=innerHeight; tracks.forEach(t=>t.w=0); }
+addEventListener("resize",measure,{passive:true});
+if("ResizeObserver" in window) new ResizeObserver(()=>{ docH=document.documentElement.scrollHeight-innerHeight; }).observe(document.body);
+/* las cintas y las secciones solo se animan mientras se ven */
+const seen=new WeakMap(); const watch=el=>{ if(!el) return; seen.set(el,true); };
+if("IntersectionObserver" in window){ const ioV=new IntersectionObserver(es=>es.forEach(e=>seen.set(e.target,e.isIntersecting)),{rootMargin:"200px 0px"});
+  [...tracks.map(t=>t.el.closest(".tape,.wall")||t.el),man,quiltBox].forEach(el=>{ if(el){ seen.set(el,true); ioV.observe(el); } }); }
+else [...tracks.map(t=>t.el),man,quiltBox].forEach(watch);
 function frame(){
   const t=now(), dt=Math.min(.05,t-lastT); lastT=t;
+  /* ---- lecturas ---- */
   sy=scrollY; const dv=(sy-lastSy)/Math.max(dt,1e-3); lastSy=sy; vel=lerp(vel,dv,.12);
+  for(const tr of tracks){ if(!tr.w){ const u=tr.el.firstElementChild; tr.w=u?u.getBoundingClientRect().width:0; } }
+  const manR=seen.get(man)?man.getBoundingClientRect():null;
+  const qR=(quilt&&seen.get(quiltBox))?quiltBox.getBoundingClientRect():null;
+  /* ---- cálculos y escrituras ---- */
   /* isotipo de la barra: gira con el scroll, horario al bajar y antihorario al subir */
-  spin=lerp(spin,sy*0.14,reduce?1:.1); spinIso.style.transform=`rotate(${spin.toFixed(2)}deg)`;
-  const h=document.documentElement.scrollHeight-innerHeight; progress.style.transform=`scaleX(${h>0?(sy/h).toFixed(4):0})`;
-  bar.classList.toggle("solid",sy>heroH-bar.offsetHeight-10);
+  spin=lerp(spin,sy*0.14,reduce?1:.1); const sp=`rotate(${spin.toFixed(1)}deg)`; if(sp!==lastSpin){ spinIso.style.transform=sp; lastSpin=sp; }
+  const pr=`scaleX(${docH>0?clamp(sy/docH,0,1).toFixed(4):0})`; if(pr!==lastProg){ progress.style.transform=pr; lastProg=pr; }
+  const so=sy>heroH-barH-10; if(so!==solid){ bar.classList.toggle("solid",so); solid=so; }
   /* cintas: más rápidas cuanto más rápido se hace scroll */
   if(!reduce){ const boost=1+Math.min(6,Math.abs(vel)/260);
-    for(const tr of tracks){ if(!tr.w){ const u=tr.el.firstElementChild; tr.w=u?u.getBoundingClientRect().width:0; if(!tr.w) continue; }
-      tr.x+=tr.dir*tr.speed*boost*dt; if(tr.x<=-tr.w) tr.x+=tr.w; if(tr.x>0) tr.x-=tr.w; tr.el.style.transform=`translate3d(${tr.x.toFixed(2)}px,0,0)`; } }
+    for(const tr of tracks){ if(!tr.w) continue; tr.x+=tr.dir*tr.speed*boost*dt; if(tr.x<=-tr.w) tr.x+=tr.w; if(tr.x>0) tr.x-=tr.w;
+      if(seen.get(tr.el.closest(".tape,.wall")||tr.el)) tr.el.style.transform=`translate3d(${tr.x.toFixed(1)}px,0,0)`; } }
   /* manifiesto: las palabras se encienden al avanzar */
-  const r=man.getBoundingClientRect(); if(r.top<innerHeight&&r.bottom>0){ const p=clamp((innerHeight*.85-r.top)/(r.height+innerHeight*.35),0,1);
-    const on=Math.round(p*manEls.length*1.15); manEls.forEach((w,i)=>w.classList.toggle("on",i<on)); }
+  if(manR&&manR.top<vh&&manR.bottom>0){ const p=clamp((vh*.85-manR.top)/(manR.height+vh*.35),0,1);
+    const on=Math.round(p*manEls.length*1.15); if(on!==manOn){ manEls.forEach((w,i)=>{ const v=i<on; if(w.classList.contains("on")!==v) w.classList.toggle("on",v); }); manOn=on; } }
   /* parallax del isotipo acolchado */
-  if(quilt){ const q=quilt.getBoundingClientRect(); if(q.top<innerHeight&&q.bottom>0){ const p=(q.top+q.height/2-innerHeight/2)/innerHeight; quilt.style.transform=`translate3d(0,${(p*-40).toFixed(1)}px,0) rotate(${(p*-6).toFixed(2)}deg)`; } }
+  if(qR&&qR.top<vh&&qR.bottom>0){ const p=(qR.top+qR.height/2-vh/2)/vh; const q=`translate3d(0,${(p*-40).toFixed(1)}px,0) rotate(${(p*-6).toFixed(2)}deg)`; if(q!==lastQuilt){ quilt.style.transform=q; lastQuilt=q; } }
   /* cursor */
-  if(fine){ cx=lerp(cx,tx,.22); cy=lerp(cy,ty,.22); cur.style.transform=`translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`; }
+  if(fine){ cx=lerp(cx,tx,.22); cy=lerp(cy,ty,.22); const c=`translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`; if(c!==lastCur){ cur.style.transform=c; lastCur=c; } }
   if(GL) GL.tick(t,dt,sy,vel);
   raf=requestAnimationFrame(frame);
 }
@@ -989,7 +1007,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden){ cancelAn
 /* ===================== 3D: isotipo acolchado en plata ===================== */
 let GL=null;
 function makeGL(canvas){
-  let gl=null; try{ gl=canvas.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:"high-performance"}); }catch(_){ }
+  let gl=null; try{ gl=canvas.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:"default"}); }catch(_){ }
   if(!gl) return null;
   /* --- geometría: cada pieza del isotipo es un cojín inflado (anillos de inset + tapa) --- */
   const area=p=>{ let a=0; for(let i=0;i<p.length;i++){ const q=p[(i+1)%p.length]; a+=p[i][0]*q[1]-q[0]*p[i][1]; } return a/2; };
@@ -1063,7 +1081,7 @@ void main(){vec3 n=normalize(vNo);vec2 h=hexo(vO*uCells);float r2=clamp(dot(h,h)
   /* --- cámara y tamaño --- */
   let W=1,H=1,D=6,dpr=1,cw=1,ch=1,isoPx=300;
   const FOV=30*Math.PI/180, tanH=Math.tan(FOV/2);
-  function resize(){ const r=canvas.getBoundingClientRect(); dpr=Math.min(devicePixelRatio||1,coarse()?1.75:2); W=Math.max(1,Math.round(r.width*dpr)); H=Math.max(1,Math.round(r.height*dpr));
+  function resize(){ const r=canvas.getBoundingClientRect(); dpr=Math.min(devicePixelRatio||1,coarse()?1.5:2); W=Math.max(1,Math.round(r.width*dpr)); H=Math.max(1,Math.round(r.height*dpr));
     canvas.width=W; canvas.height=H; gl.viewport(0,0,W,H); cw=r.width; ch=r.height;
     const asp=r.width/r.height, fw=r.width<700?.9:.5, fh=r.width<700?.5:.6;
     /* cabe entero también girado: se ajusta al círculo que barre (diámetro 2,64) */
@@ -1129,6 +1147,8 @@ void main(){vec3 n=normalize(vNo);vec2 h=hexo(vO*uCells);float r2=clamp(dot(h,h)
 }
 function initGL(){ try{ GL=makeGL($("#gl")); }catch(err){ GL=null; console.warn("INERZIA 3D:",err); }
   if(GL){ hero.classList.add("gl-on"); } }
+function warmImages(){ $$('img[loading="lazy"]').forEach((im,i)=>setTimeout(()=>{ im.loading="eager"; if(im.decode) im.decode().catch(()=>{}); },i*120)); }
+addEventListener("load",()=>setTimeout(()=>("requestIdleCallback" in window?requestIdleCallback(warmImages,{timeout:4000}):warmImages()),2500),{once:true});
 addEventListener("inerzia:start",()=>{ initGL(); if(!raf){ lastT=now(); raf=requestAnimationFrame(frame); } },{once:true});
 })();
 
