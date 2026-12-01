@@ -17,7 +17,7 @@
   var GPC = navigator.globalPrivacyControl === true;
   var T = EN ? {
     aria: "Cookie notice", title: "Cookies",
-    intro: "We use technical cookies so the website works. With your permission we also measure visits with Google Analytics and load the Fourvenues ticket shop inside the page, which uses its own cookies and Meta and TikTok advertising cookies to build a profile of your browsing and show you personalised ads. Accept, reject or choose; you can change your mind any time under “Cookie settings” at the bottom of every page.",
+    intro: "We use technical cookies and, if you accept, third-party ones: Google Analytics to measure visits, and Fourvenues to sell tickets here, with Meta and TikTok ads that profile your browsing. You can change this any time at the bottom of the page.",
     policy: "Cookie policy", policyUrl: ROOT + "en/cookie-policy/", accept: "Accept", reject: "Reject", config: "Settings",
     cfgTitle: "Cookie settings", cfgIntro: "Choose which cookies you allow. More information in our ",
     always: "Always on", save: "Save my choice", acceptAll: "Accept all", rejectAll: "Reject all", close: "Close",
@@ -28,7 +28,7 @@
     ]
   } : {
     aria: "Aviso de cookies", title: "Cookies",
-    intro: "Usamos cookies técnicas para que la web funcione. Con tu permiso, también medimos las visitas con Google Analytics y cargamos dentro de la página la venta de entradas de Fourvenues, que usa cookies propias y de publicidad de Meta y TikTok para crear un perfil con tus hábitos de navegación y mostrarte anuncios personalizados. Puedes aceptarlas, rechazarlas o elegir, y cambiarlo cuando quieras en «Configurar cookies», al pie de cada página.",
+    intro: "Usamos cookies técnicas y, si aceptas, de terceros: Google Analytics para medir visitas y Fourvenues para vender entradas aquí, con publicidad de Meta y TikTok que crea un perfil de tu navegación. Puedes cambiarlo cuando quieras al pie de la página.",
     policy: "Política de cookies", policyUrl: ROOT + "politica-de-cookies/", accept: "Aceptar", reject: "Rechazar", config: "Configurar",
     cfgTitle: "Configurar cookies", cfgIntro: "Elige qué cookies permites. Más información en la ",
     always: "Siempre activas", save: "Guardar mi elección", acceptAll: "Aceptar todas", rejectAll: "Rechazar todas", close: "Cerrar",
