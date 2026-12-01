@@ -1081,6 +1081,8 @@ void main(){vec3 n=normalize(vNo);vec2 h=hexo(vO*uCells);float r2=clamp(dot(h,h)
   gl.enable(gl.DEPTH_TEST); gl.clearColor(0,0,0,0);
   /* --- cámara y tamaño --- */
   let W=1,H=1,D=6,dpr=1,cw=1,ch=1,isoPx=300,dprCap=9,fN=0,fAcc=0,adapt=0;
+  /* prueba: ?gl=1.5 fija la resolución del 3D y desactiva el ajuste automático */
+  const forced=parseFloat(new URLSearchParams(location.search).get("gl")); if(forced>0){ dprCap=forced; adapt=2; }
   const FOV=30*Math.PI/180, tanH=Math.tan(FOV/2);
   function resize(){ const r=canvas.getBoundingClientRect(); dpr=Math.min(devicePixelRatio||1,coarse()?1.5:2,dprCap); W=Math.max(1,Math.round(r.width*dpr)); H=Math.max(1,Math.round(r.height*dpr));
     canvas.width=W; canvas.height=H; gl.viewport(0,0,W,H); cw=r.width; ch=r.height;
