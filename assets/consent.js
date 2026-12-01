@@ -6,6 +6,9 @@
    - Se habla en el idioma del visitante: español si su navegador está en un idioma de España; si no, inglés. */
 (function () {
   "use strict";
+  /* Contra el «clickjacking»: en el dominio real, la web no se muestra dentro de páginas de otros */
+  try { if (/(^|\.)inerziaclub\.com$/i.test(location.hostname) && window.top !== window.self) { var same = false; try { same = window.top.location.hostname === location.hostname; } catch (e) {}
+    if (!same) { document.documentElement.style.display = "none"; try { window.top.location = location.href; } catch (e) {} } } } catch (e) {}
   if (window.INZConsent) return;
   var KEY = "inz_consent", VERSION = 1, MAX_AGE = 365 * 864e5, GA_ID = "G-TPESPPWEGK";
   var docLang = (document.documentElement.getAttribute("lang") || "es").slice(0, 2).toLowerCase();
