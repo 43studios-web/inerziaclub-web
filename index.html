@@ -922,6 +922,7 @@ function mountFV(ev){
 /* en cuanto la venta se acerca a la pantalla, se carga sola (si ya hay permiso) */
 if(EVTS.length){
   const initTk=()=>{ paint();
+    if(store.get()) addEventListener("load",()=>setTimeout(()=>{ const go=()=>{ if(!FV.host) mountFV(EVTS[0]); }; "requestIdleCallback" in window?requestIdleCallback(go,{timeout:3000}):go(); },1200),{once:true});
     if("IntersectionObserver" in window){ const io3=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ io3.disconnect(); if(!FV.host) mountFV(EVTS[0]); } },{rootMargin:"700px 0px"}); io3.observe(buyOf(EVTS[0])); }
     else mountFV(EVTS[0]); };
   /* el aviso de cookies se carga con «defer»: esperamos a que esté listo */
@@ -1007,7 +1008,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden){ cancelAn
 /* ===================== 3D: isotipo acolchado en plata ===================== */
 let GL=null;
 function makeGL(canvas){
-  let gl=null; try{ gl=canvas.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:"default"}); }catch(_){ }
+  let gl=null; try{ gl=canvas.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:"high-performance"}); }catch(_){ }
   if(!gl) return null;
   /* --- geometría: cada pieza del isotipo es un cojín inflado (anillos de inset + tapa) --- */
   const area=p=>{ let a=0; for(let i=0;i<p.length;i++){ const q=p[(i+1)%p.length]; a+=p[i][0]*q[1]-q[0]*p[i][1]; } return a/2; };
@@ -1079,9 +1080,9 @@ void main(){vec3 n=normalize(vNo);vec2 h=hexo(vO*uCells);float r2=clamp(dot(h,h)
   const U={PV:uni("uPV"),M:uni("uM"),R:uni("uR"),Cam:uni("uCam"),Env:uni("uEnv"),Cells:uni("uCells"),Glow:uni("uGlow")};
   gl.enable(gl.DEPTH_TEST); gl.clearColor(0,0,0,0);
   /* --- cámara y tamaño --- */
-  let W=1,H=1,D=6,dpr=1,cw=1,ch=1,isoPx=300;
+  let W=1,H=1,D=6,dpr=1,cw=1,ch=1,isoPx=300,dprCap=9,fN=0,fAcc=0,fSince=0;
   const FOV=30*Math.PI/180, tanH=Math.tan(FOV/2);
-  function resize(){ const r=canvas.getBoundingClientRect(); dpr=Math.min(devicePixelRatio||1,coarse()?1.5:2); W=Math.max(1,Math.round(r.width*dpr)); H=Math.max(1,Math.round(r.height*dpr));
+  function resize(){ const r=canvas.getBoundingClientRect(); dpr=Math.min(devicePixelRatio||1,coarse()?1.5:2,dprCap); W=Math.max(1,Math.round(r.width*dpr)); H=Math.max(1,Math.round(r.height*dpr));
     canvas.width=W; canvas.height=H; gl.viewport(0,0,W,H); cw=r.width; ch=r.height;
     const asp=r.width/r.height, fw=r.width<700?.9:.5, fh=r.width<700?.5:.6;
     /* cabe entero también girado: se ajusta al círculo que barre (diámetro 2,64) */
@@ -1117,6 +1118,7 @@ void main(){vec3 n=normalize(vNo);vec2 h=hexo(vO*uCells);float r2=clamp(dot(h,h)
   function tick(t,dt,sy){
     if(!visible) return;
     if(intro<0) intro=t;
+    if(t-intro>2.5&&dpr>1){ fN++; fAcc+=dt; if(fN>=45){ if(fAcc/fN>1/50){ dprCap=Math.max(1,dpr-.25); resize(); } fN=0; fAcc=0; } }
     const k=clamp(sy/Math.max(1,innerHeight),0,1.4);
     hover=lerp(hover,(hovering&&!reduce)?1:0,1-Math.exp(-dt*5));
     /* en su plano: inercia que siempre vuelve al giro horario de crucero */
