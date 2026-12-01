@@ -20,25 +20,25 @@
   var GPC = navigator.globalPrivacyControl === true;
   var T = EN ? {
     aria: "Cookie notice", title: "Cookies",
-    intro: "We use technical cookies and, if you accept, third-party ones: Google Analytics to measure visits, and Fourvenues to sell tickets here, with Meta and TikTok ads that profile your browsing. You can change this any time at the bottom of the page.",
+    intro: "We use technical cookies and, if you accept, third-party ones: Google Analytics to measure visits, and Fourvenues to sell tickets here, which adds its own analytics (Google Analytics and Microsoft Clarity, which records how you use the page) and Meta and TikTok ads that profile your browsing. You can change this any time at the bottom of the page.",
     policy: "Cookie policy", policyUrl: ROOT + "en/cookie-policy/", accept: "Accept", reject: "Reject", config: "Settings",
     cfgTitle: "Cookie settings", cfgIntro: "Choose which cookies you allow. More information in our ",
     always: "Always on", save: "Save my choice", acceptAll: "Accept all", rejectAll: "Reject all", close: "Close",
     cats: [
       { id: "necessary", locked: true, title: "Technical (necessary)", text: "They remember your cookie choice and keep the site working and secure. No consent is needed for them." },
       { id: "analytics", title: "Analytics", text: "Google Analytics counts visits and pages viewed in an aggregated, pseudonymous way (_ga cookies, up to 2 years). No Google signals, no ad personalisation." },
-      { id: "marketing", title: "Ticket shop and advertising", text: "Lets you buy tickets without leaving the site with Fourvenues. Fourvenues stores its own session data and may send browser identifiers and purchase events to Meta (Facebook, Instagram) and TikTok to measure campaigns and show you personalised ads." }
+      { id: "marketing", title: "Ticket shop and advertising", text: "Lets you buy tickets without leaving the site with Fourvenues. Fourvenues stores its own session data, measures use of the shop with Google Analytics and Microsoft Clarity (which records clicks, scrolling and movements on the page) and may send browser identifiers and purchase events to Meta (Facebook, Instagram) and TikTok to measure campaigns and show you personalised ads." }
     ]
   } : {
     aria: "Aviso de cookies", title: "Cookies",
-    intro: "Usamos cookies técnicas y, si aceptas, de terceros: Google Analytics para medir visitas y Fourvenues para vender entradas aquí, con publicidad de Meta y TikTok que crea un perfil de tu navegación. Puedes cambiarlo cuando quieras al pie de la página.",
+    intro: "Usamos cookies técnicas y, si aceptas, de terceros: Google Analytics para medir visitas y Fourvenues para vender entradas aquí, que añade su analítica (Google Analytics y Microsoft Clarity, que registra cómo usas la página) y publicidad de Meta y TikTok que crea un perfil de tu navegación. Puedes cambiarlo cuando quieras al pie de la página.",
     policy: "Política de cookies", policyUrl: ROOT + "politica-de-cookies/", accept: "Aceptar", reject: "Rechazar", config: "Configurar",
     cfgTitle: "Configurar cookies", cfgIntro: "Elige qué cookies permites. Más información en la ",
     always: "Siempre activas", save: "Guardar mi elección", acceptAll: "Aceptar todas", rejectAll: "Rechazar todas", close: "Cerrar",
     cats: [
       { id: "necessary", locked: true, title: "Técnicas (necesarias)", text: "Recuerdan tu elección sobre las cookies y hacen que la web funcione de forma segura. No necesitan tu permiso." },
       { id: "analytics", title: "Análisis", text: "Google Analytics cuenta las visitas y las páginas vistas de forma agregada y seudónima (cookies _ga, hasta 2 años). Sin señales de Google ni personalización de anuncios." },
-      { id: "marketing", title: "Venta de entradas y publicidad", text: "Te deja comprar las entradas sin salir de la web con Fourvenues. Fourvenues guarda sus propios datos de sesión y puede enviar a Meta (Facebook, Instagram) y TikTok identificadores de tu navegador y lo que haces en la venta para medir campañas y mostrarte anuncios personalizados." }
+      { id: "marketing", title: "Venta de entradas y publicidad", text: "Te deja comprar las entradas sin salir de la web con Fourvenues. Fourvenues guarda sus propios datos de sesión, mide el uso de la venta con Google Analytics y Microsoft Clarity (que registra clics, desplazamiento y movimientos en la página) y puede enviar a Meta (Facebook, Instagram) y TikTok identificadores de tu navegador y lo que haces en la venta para medir campañas y mostrarte anuncios personalizados." }
     ]
   };
 
