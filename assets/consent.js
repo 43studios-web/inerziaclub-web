@@ -10,7 +10,7 @@
   try { if (/(^|\.)inerziaclub\.com$/i.test(location.hostname) && window.top !== window.self) { var same = false; try { same = window.top.location.hostname === location.hostname; } catch (e) {}
     if (!same) { document.documentElement.style.display = "none"; try { window.top.location = location.href; } catch (e) {} } } } catch (e) {}
   if (window.INZConsent) return;
-  var KEY = "inz_consent", VERSION = 1, MAX_AGE = 365 * 864e5, GA_ID = "G-TPESPPWEGK";
+  var KEY = "inz_consent", VERSION = 2, MAX_AGE = 365 * 864e5, GA_ID = "G-TPESPPWEGK";
   var docLang = (document.documentElement.getAttribute("lang") || "es").slice(0, 2).toLowerCase();
   var navLangs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "es"]).join(",");
   var EN = docLang === "en" || (docLang === "es" && !/(^|,)\s*(es|ca|gl|eu)\b/i.test(navLangs));
