@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//INERZIA CLUB//inerziaclub.com//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:inerzia-005-20261212@inerziaclub.com
+DTSTAMP:20261130T120000Z
+DTSTART:20261212T225900Z
+DTEND:20261213T070000Z
+SUMMARY:INERZIA 005 · Laboratorio Octogon
+LOCATION:Laboratorio Octogon\, Calle de la Cerámica 16\, 28038 Madrid
+DESCRIPTION:8 horas de techno con groove. Cartel: Bede Ben\, Coki\, M3LO\
+ , Tonny K\, Mxrtx b2b Ambra y Zenea. Trae tu DNI (+18). Entradas: https:
+ //www.inerziaclub.com/eventos/inerzia-005/
+URL:https://www.inerziaclub.com/eventos/inerzia-005/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Mañana es la INERZIA 005
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
